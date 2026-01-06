@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Clone - Adicionar Amigos</title>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #f0f2f5; display: flex; height: 100vh; color: #111b21; }
+
+        /* Barra Lateral */
+        .sidebar { width: 35%; background: #fff; border-right: 1px solid #ddd; display: flex; flex-direction: column; }
+        .sidebar-header { background: #f0f2f5; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; }
+        
+        .add-friend-section { padding: 10px; background: #fff; border-bottom: 1px solid #f0f2f5; }
+        .add-btn { width: 100%; padding: 10px; border: none; background: #00a884; color: white; border-radius: 8px; cursor: pointer; font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        
+        .contact-list { flex: 1; overflow-y: auto; }
+        .contact-item { display: flex; align-items: center; padding: 12px; cursor: pointer; border-bottom: 1px solid #f2f2f2; }
+        .contact-item:hover { background: #f5f6f6; }
+        
+        /* Área do Chat */
+        .main-chat { flex: 1; display: flex; flex-direction: column; background: #efeae2; }
+        .chat-header { background: #f0f2f5; padding: 10px 16px; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid #ddd; }
+        .chat-messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+
+        .message { max-width: 65%; padding: 8px 12px; border-radius: 8px; font-size: 14px; position: relative; }
+        .sent { background: #dcf8c6; align-self: flex-end; box-shadow: 0 1px 1px rgba(0,0,0,0.1); }
+        .received { background: #fff; align-self: flex-start; box-shadow: 0 1px 1px rgba(0,0,0,0.1); }
+
+        /* Input */
+        .input-area { background: #f0f2f5; padding: 10px; display: flex; align-items: center; gap: 10px; }
+        input[type="text"] { flex: 1; padding: 10px 15px; border: none; border-radius: 20px; outline: none; }
+        
+        .avatar { width: 40px; height: 40px; background: #54656f; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="avatar">Eu</div>
+            <div style="display: flex; gap: 15px; color: #54656f; font-size: 20px;">
+                <i class="ph ph-circle-dashed"></i>
+                <i class="ph ph-chat-centered-text"></i>
+                <i class="ph ph-dots-three-vertical"></i>
+            </div>
+        </div>
+
+        <div class="add-friend-section">
+            <button class="add-btn" onclick="novoAmigo()">
+                <i class="ph ph-user-plus"></i> Adicionar Novo Amigo
+            </button>
+        </div>
+        
+        <div class="contact-list" id="listaContatos">
+            </div>
+    </div>
+
+    <div class="main-chat">
+        <div class="chat-header">
+            <div class="avatar" id="currentAvatar">?</div>
+            <div>
+                <h4 id="currentChatName">Selecione um contato</h4>
+                <p id="statusInfo" style="font-size: 12px; color: #667781;"></p>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="boxMensagens">
+            </div>
+
+        <div class="input-area">
+            <i class="ph ph-smiley" style="font-size: 24px; color: #54656f;"></i>
+            <i class="ph ph-paperclip" style="font-size: 24px; color: #54656f;" onclick="alert('Anexar foto/vídeo')"></i>
+            <input type="text" id="msgInput" placeholder="Digite uma mensagem">
+            <i class="ph ph-microphone" id="micBtn" style="font-size: 24px; color: #54656f;" onclick="alert('Gravando áudio...')"></i>
+            <i class="ph ph-paper-plane-right" style="font-size: 24px; color: #00a884; cursor: pointer;" onclick="enviarMensagem()"></i>
+        </div>
+    </div>
+
+    <script>
+        const listaContatos = document.getElementById('listaContatos');
+        const boxMensagens = document.getElementById('boxMensagens');
+        const msgInput = document.getElementById('msgInput');
+
+        // FUNÇÃO PARA ADICIONAR AMIGO PELO NOME
+        function novoAmigo() {
+            const nome = prompt("Qual o nome do seu amigo?");
+            
+            if (nome && nome.trim() !== "") {
+                const item = document.createElement('div');
+                item.className = 'contact-item';
+                
+                // Pega a primeira letra do nome para o Avatar
+                const inicial = nome.charAt(0);
+                
+                item.innerHTML = `
+                    <div class="avatar" style="background-color: ${gerarCorAleatoria()}">${inicial}</div>
+                    <div style="margin-left: 15px;">
+                        <h4>${nome}</h4>
+                        <p style="font-size: 13px; color: #667781;">Clique para conversar</p>
+                    </div>
+                `;
+                
+                item.onclick = () => abrirChat(nome, inicial);
+                listaContatos.appendChild(item);
+            }
+        }
+
+        // FUNÇÃO PARA ABRIR O CHAT DO AMIGO CLICADO
+        function abrirChat(nome, inicial) {
+            document.getElementById('currentChatName').innerText = nome;
+            document.getElementById('currentAvatar').innerText = inicial;
+            document.getElementById('statusInfo').innerText = "online";
+            boxMensagens.innerHTML = `<div style="text-align: center; font-size: 12px; color: #8696a0; margin: 10px 0;">As mensagens são protegidas com a criptografia de ponta a ponta</div>`;
+        }
+
+        // FUNÇÃO PARA ENVIAR MENSAGEM
+        function enviarMensagem() {
+            const texto = msgInput.value;
+            const chatAtivo = document.getElementById('currentChatName').innerText;
+
+            if (texto.trim() !== "" && chatAtivo !== "Selecione um contato") {
+                const div = document.createElement('div');
+                div.className = 'message sent';
+                div.innerText = texto;
+                boxMensagens.appendChild(div);
+                
+                msgInput.value = "";
+                boxMensagens.scrollTop = boxMensagens.scrollHeight;
+            } else if (chatAtivo === "Selecione um contato") {
+                alert("Primeiro adicione e selecione um amigo na lista lateral!");
+            }
+        }
+
+        // Atalho tecla Enter
+        msgInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") enviarMensagem();
+        });
+
+        // Cor aleatória para os avatares dos amigos
+        function gerarCorAleatoria() {
+            const cores = ['#128c7e', '#34b7f1', '#ff5722', '#673ab7', '#e91e63'];
+            return cores[Math.floor(Math.random() * cores.length)];
+        }
+    </script>
+</body>
+</html>
